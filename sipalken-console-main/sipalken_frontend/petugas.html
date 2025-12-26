@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Petugas - SIPALKEN</title>
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* Style tambahan untuk Dropdown dan Mobile Toggle */
+    .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #333; }
+    
+    /* Agar select box terlihat rapi seperti input lainnya */
+    select.form-control {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background-color: white;
+    }
+
+    @media (max-width: 768px) {
+        .menu-toggle { display: block; margin-bottom: 20px; }
+        .container { flex-direction: column; }
+        .sidebar { display: none; width: 100%; }
+        .sidebar.active { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div id="modalBantuan" class="custom-modal" role="dialog">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-life-ring" style="color:#f59e0b"></i> Minta Bantuan</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Pilih jenis bantuan yang dibutuhkan di lapangan.
+        </p>
+        
+        <form onsubmit="handleBantuan(event)">
+            <input type="hidden" id="idLaporanBantuan">
+            
+            <label for="tipeBantuan" style="display:block; text-align:left; margin-bottom:5px; font-weight:600;">Jenis Bantuan:</label>
+            <select id="tipeBantuan" class="form-control" required>
+                <option value="" disabled selected>-- Pilih Jenis --</option>
+                <option value="DANA">💰 Dana Tambahan</option>
+                <option value="PERSONIL">👷 Tenaga Personil</option>
+                <option value="ALAT">🔧 Alat Berat/Material</option>
+            </select>
+            
+            <label for="inputAlasan" style="display:block; text-align:left; margin-bottom:5px; font-weight:600;">Detail Kebutuhan:</label>
+            <textarea id="inputAlasan" class="form-control" placeholder="Contoh: Butuh Rp 500.000 untuk beli semen..." rows="3" required></textarea>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="tutupModal('modalBantuan')">Batal</button>
+                <button type="submit" class="btn-warning">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="modalSelesai" class="custom-modal" role="dialog">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-check-circle" style="color:#10b981"></i> Lapor Selesai</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Upload bukti foto hasil perbaikan dan rincian biaya.
+        </p>
+        
+        <form onsubmit="handleSelesai(event)">
+            <input type="hidden" id="idLaporanSelesai">
+            
+            <label style="display:block; text-align:left; margin-bottom:5px; font-weight:600;">Foto Bukti Perbaikan:</label>
+            <div class="file-upload-box" onclick="document.getElementById('fileBuktiSelesai').click()">
+                <i class="fa-solid fa-camera fa-2x" style="color:#94a3b8; margin-bottom:10px;"></i>
+                <p style="margin:0; font-size:0.9rem; color:#64748b;">Klik untuk ambil foto</p>
+                <input type="file" id="fileBuktiSelesai" accept="image/*" style="display:none" onchange="previewFileSelesai(this)">
+            </div>
+            <img id="previewSelesai" src="" style="width:100%; height:150px; object-fit:cover; border-radius:8px; display:none; margin-bottom:15px; border:1px solid #ddd;">
+
+            <label for="inputBiaya" style="display:block; text-align:left; margin-bottom:5px; font-weight:600;">Total Biaya Realisasi (Rp):</label>
+            <input type="number" id="inputBiaya" class="form-control" placeholder="Contoh: 150000" required min="0">
+            
+            <label for="inputCatatan" style="display:block; text-align:left; margin-top:10px; margin-bottom:5px; font-weight:600;">Catatan Perbaikan:</label>
+            <textarea id="inputCatatan" class="form-control" placeholder="Contoh: Lubang sudah ditambal aspal..." rows="2" required></textarea>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="tutupModal('modalSelesai')">Batal</button>
+                <button type="submit" class="btn-success">
+                    <i class="fa-solid fa-check"></i> Selesaikan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+  <aside class="sidebar" id="sidebarMenu">
+    <div class="sidebar-header">
+        <h2 id="namaPetugas">PETUGAS</h2>
+    </div>
+    <nav>
+        <a href="#" class="active"><i class="fa-solid fa-list-check"></i> Tugas Lapangan</a>
+        <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fa-solid fa-bars"></i> Menu
+    </button>
+
+    <h2><i class="fa-solid fa-helmet-safety" style="color: #f59e0b;"></i> Daftar Tugas</h2>
+    <p style="color: #64748b; margin-bottom: 30px;">
+        Silakan kerjakan tugas yang statusnya <b>"Dalam Penanganan"</b>.
+    </p>
+    
+    <div id="petugasList">
+        <div style="text-align: center; color: #9ca3af; margin-top: 50px;">
+            <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+            <p style="margin-top: 10px;">Memuat data tugas...</p>
+        </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if(typeof loadPetugas === 'function') {
+            loadPetugas();
+        }
+    });
+
+    function toggleSidebar() {
+        document.getElementById('sidebarMenu').classList.toggle('active');
+    }
+
+    // Handler Bantuan
+    function handleBantuan(e) {
+        e.preventDefault(); 
+        submitBantuan(); 
+    }
+
+    // Handler Selesai
+    function handleSelesai(e) {
+        e.preventDefault(); 
+        submitSelesai(); 
+    }
+</script>
+</body>
+</html>

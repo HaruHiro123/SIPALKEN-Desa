@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - SIPALKEN</title>
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+      /* Tambahan untuk Mobile Toggle */
+      .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #333; }
+      @media (max-width: 768px) {
+        .menu-toggle { display: block; margin-bottom: 20px; }
+        .container { flex-direction: column; }
+        .sidebar { display: none; width: 100%; }
+        .sidebar.active { display: block; }
+      }
+      /* Agar tabel responsive di HP */
+      .table-responsive { overflow-x: auto; }
+      table { min-width: 600px; }
+  </style>
+</head>
+<body onload="loadAdmin()">
+
+<div id="toast-container"></div>
+
+<div id="imageModal" class="modal" onclick="closeImageModal()">
+    <span class="close-modal">&times;</span>
+    <img class="modal-content" id="imgInModal">
+</div>
+
+<div id="modalPesan" class="custom-modal">
+    <div class="custom-modal-content" style="max-width: 600px;">
+        <h3><i class="fa-solid fa-envelope-open-text" style="color:#f59e0b"></i> Pesan dari Petugas</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Daftar permintaan bantuan atau catatan lapangan.
+        </p>
+        <div id="listPesan" style="text-align: left; max-height: 400px; overflow-y: auto;">
+            <p style="text-align:center; color:#94a3b8;">Tidak ada pesan baru.</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalPesan')">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalVerif" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-clipboard-check" style="color:#2563eb"></i> Verifikasi Laporan</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Analisis kerusakan dan tentukan estimasi anggaran.
+        </p>
+        <input type="hidden" id="idLaporanVerif">
+        <label>Tingkat Kerusakan:</label>
+        <select id="pilihanTarif">
+            <option value="1">🟢 Ringan (Biaya Rendah)</option>
+            <option value="2">🟡 Sedang (Biaya Menengah)</option>
+            <option value="3">🔴 Berat (Biaya Tinggi)</option>
+        </select>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalVerif')">Batal</button>
+            <button class="btn-primary" onclick="submitVerifikasi()">Simpan & Verifikasi</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalDana" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-coins" style="color:#f59e0b"></i> Tambah Anggaran</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Masukkan nominal dana tambahan.
+        </p>
+        <input type="hidden" id="idLaporanDana">
+        <label style="text-align:left; display:block; font-weight:bold; margin-bottom:5px;">Nominal (Rp):</label>
+        <input type="number" id="inputDana" placeholder="Contoh: 50000">
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalDana')">Batal</button>
+            <button class="btn-warning" onclick="submitDana()"><i class="fa-solid fa-plus"></i> Tambah</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalTugas" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-helmet-safety" style="color:#10b981"></i> Tugaskan Petugas</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Masukkan ID Petugas Lapangan.
+        </p>
+        <input type="hidden" id="idLaporanTugas">
+        <label style="text-align:left; display:block; font-weight:bold; margin-bottom:5px;">ID Petugas:</label>
+        <input type="number" id="inputPetugas" placeholder="Contoh: 11">
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalTugas')">Batal</button>
+            <button class="btn-success" onclick="submitPenugasan()">Kirim Tugas</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalEdit" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-pen-to-square" style="color:#3b82f6"></i> Edit Data Laporan</h3>
+        <input type="hidden" id="editIdLaporan">
+        
+        <label style="text-align:left; display:block; margin-bottom:5px;">Kategori:</label>
+        <select id="editKategori">
+            <option value="1">Infrastruktur (Jalan/Jembatan)</option>
+            <option value="2">Saluran Air/Irigasi</option>
+            <option value="3">Lingkungan/Sampah</option>
+        </select>
+
+        <label style="text-align:left; display:block; margin-bottom:5px;">Lokasi:</label>
+        <select id="editLokasi">
+            <option value="1">Area Subak</option>
+            <option value="2">Area Non-Subak</option>
+        </select>
+
+        <label style="text-align:left; display:block; margin-bottom:5px;">Deskripsi:</label>
+        <textarea id="editDeskripsi" rows="3"></textarea>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalEdit')">Batal</button>
+            <button class="btn-primary" onclick="submitEditLaporan()">Simpan Perubahan</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalPetugas" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3 id="judulModalPetugas"><i class="fa-solid fa-user-shield"></i> Tambah Petugas</h3>
+        <input type="hidden" id="idPetugasEdit">
+        
+        <label style="text-align:left; display:block; font-weight:600;">Nama Lengkap:</label>
+        <input type="text" id="namaPetugasInput" placeholder="Nama Petugas">
+
+        <label style="text-align:left; display:block; font-weight:600;">Jabatan:</label>
+        <select id="jabatanPetugasInput" style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #cbd5e1; border-radius:8px;">
+            <option value="Staff Lapangan">Staff Lapangan</option>
+            <option value="Koordinator">Koordinator</option>
+            <option value="Teknisi">Teknisi</option>
+            <option value="Supir">Supir</option>
+        </select>
+
+        <label style="text-align:left; display:block; font-weight:600;">No. Telepon / WA:</label>
+        <input type="text" id="telpPetugasInput" placeholder="Contoh: 08123456789">
+
+        <label style="text-align:left; display:block; font-weight:600;">Username:</label>
+        <input type="text" id="usernamePetugasInput" placeholder="Username Login">
+
+        <label style="text-align:left; display:block; font-weight:600;">Password:</label>
+        <input type="password" id="passwordPetugasInput" placeholder="Password">
+        <small style="display:block; text-align:left; color:#888; margin-top:-10px; margin-bottom:15px;">*Kosongkan jika tidak ubah password</small>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalPetugas')">Batal</button>
+            <button class="btn-primary" onclick="simpanPetugas()">Simpan</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+  
+  <div class="sidebar" id="sidebarMenu">
+    <h2 id="namaAdmin">ADMIN</h2>
+    
+    <a href="#" id="menuLaporan" class="active" onclick="switchMenu('laporan')">
+        <i class="fa-solid fa-list-check"></i> Dashboard Laporan
+    </a>
+    <a href="#" id="menuPetugas" onclick="switchMenu('petugas')">
+        <i class="fa-solid fa-users-gear"></i> Kelola Petugas
+    </a>
+    <a href="#" onclick="bukaModalPesan()">
+        <i class="fa-solid fa-envelope"></i> Pesan Masuk
+        <span id="notifBadge" style="background: #ef4444; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 50%; display:none; margin-left: auto;">!</span>
+    </a>
+    
+    <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+
+  <div class="main">
+    <button class="menu-toggle" onclick="document.getElementById('sidebarMenu').classList.toggle('active')">
+        <i class="fa-solid fa-bars"></i> Menu
+    </button>
+        
+    <div id="viewLaporan">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2><i class="fa-solid fa-chart-line"></i> Dashboard Verifikasi & Audit</h2>
+        </div>
+        
+        <div id="container-statistik" style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; justify-content: center;">
+            <p style="color:#94a3b8; width:100%; text-align:center;">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Memuat statistik...
+            </p>
+        </div>
+
+        <div id="adminList">
+            <p style="text-align: center; color: #9ca3af; margin-top: 50px;">
+                <i class="fa-solid fa-spinner fa-spin fa-2x"></i><br>Memuat data...
+            </p>
+        </div>
+    </div>
+
+    <div id="viewPetugas" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2><i class="fa-solid fa-users-gear"></i> Data Petugas Lapangan</h2>
+            <button class="btn-primary" onclick="bukaModalPetugas()">
+                <i class="fa-solid fa-user-plus"></i> Tambah Petugas
+            </button>
+        </div>
+
+        <div class="card table-responsive">
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f8fafc; text-align:left; border-bottom:2px solid #e2e8f0;">
+                        <th style="padding:15px;">ID</th>
+                        <th style="padding:15px;">Nama & Jabatan</th>
+                        <th style="padding:15px;">Kontak</th>
+                        <th style="padding:15px;">Username</th>
+                        <th style="padding:15px; text-align:center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="listPetugasTable">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+  </div>
+
+<script src="js/app.js"></script>
+
+<script>
+async function loadStatistik() {
+    const container = document.getElementById('container-statistik');
+    
+    try {
+        // Mengambil data dari Backend Python
+        const response = await fetch('http://localhost:5000/admin/statistik_waktu');
+        
+        // Cek jika server error
+        if (!response.ok) throw new Error('Server error');
+        
+        const data = await response.json();
+        
+        let html = '';
+        
+        // Logika jika data kosong atau ada isinya
+        if(data.length === 0) {
+            container.innerHTML = `
+                <div style="width:100%; text-align:center; color:#94a3b8; padding:20px; border:1px dashed #cbd5e1; border-radius:10px;">
+                    <i class="fa-solid fa-chart-pie"></i> Belum ada data laporan selesai.
+                </div>`;
+            return;
+        }
+
+        // Looping data untuk membuat kartu
+        data.forEach(item => {
+            html += `
+                <div class="card-stat">
+                    <h3>
+                        <i class="fa-solid fa-clock-rotate-left" style="margin-right:5px;"></i> 
+                        ${item.nama_kategori}
+                    </h3>
+                    <h1>${item.rata_rata_jam} <span style="font-size:1rem; color:#64748b;">Jam</span></h1>
+                    <p>Total: <b>${item.jumlah_laporan}</b> Laporan Selesai</p>
+                    <small>Rata-rata Waktu Penanganan</small>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+
+    } catch (error) {
+        console.error('Gagal mengambil statistik:', error);
+        container.innerHTML = `
+            <div style="color:#ef4444; font-size:0.9rem; text-align:center; width:100%;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat statistik.
+            </div>`;
+    }
+}
+
+// Jalankan fungsi otomatis saat halaman terbuka
+loadStatistik();
+</script>
+
+</body>
+</html>

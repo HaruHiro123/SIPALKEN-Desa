@@ -1,0 +1,310 @@
+/* =========================================
+   1. RESET & BASIC SETUP
+   ========================================= */
+* { 
+    box-sizing: border-box; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+body { 
+    margin: 0; 
+    background-color: #f8f9fa; /* Abu-abu sangat muda (bersih) */
+    color: #1f2937; 
+}
+
+/* =========================================
+   2. LAYOUT (SIDEBAR & MAIN)
+   ========================================= */
+.container { 
+    display: flex; 
+    min-height: 100vh; 
+}
+
+.sidebar { 
+    width: 260px; 
+    background: #1e293b; /* Warna Sidebar Gelap */
+    color: white; 
+    padding: 30px 25px; 
+    position: fixed; 
+    height: 100%; 
+    z-index: 100; 
+    transition: all 0.4s ease-in-out; /* Transisi Sidebar Mulus */
+    box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+}
+
+.sidebar h2 { 
+    text-align: center; 
+    margin-bottom: 40px; 
+    letter-spacing: 1.5px; 
+    font-size: 1.6rem; 
+    color: #ffffff !important; /* WAJIB PUTIH */
+    text-transform: uppercase;
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.sidebar a { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px;
+    color: #94a3b8; 
+    text-decoration: none; 
+    padding: 14px 15px; 
+    border-radius: 10px; 
+    margin-bottom: 8px; 
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Transisi Link Mulus */
+    font-weight: 500;
+}
+
+.sidebar a:hover, .sidebar a.active { 
+    background: #334155; 
+    color: #ffffff; 
+    transform: translateX(8px); /* Efek Geser */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.sidebar i { width: 20px; text-align: center; font-size: 1.1rem; }
+
+.main { 
+    flex: 1; 
+    padding: 40px; 
+    margin-left: 260px; 
+    transition: margin-left 0.4s ease-in-out; 
+}
+
+h2, h3 { color: #111827; margin-bottom: 25px; font-weight: 700; }
+
+/* =========================================
+   3. COMPONENTS (CARDS, FORMS, BUTTONS)
+   ========================================= */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    margin-bottom: 25px;
+    border: 1px solid #f1f5f9;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease; /* Card Hover Effect */
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Input Fields */
+input, select, textarea {
+    width: 100%; 
+    padding: 12px 15px; 
+    margin-bottom: 15px; 
+    border-radius: 8px;
+    border: 1px solid #cbd5e1; 
+    background: #fff; 
+    font-size: 0.95rem;
+    transition: all 0.3s ease; /* Transisi Input */
+}
+
+input:focus, select:focus, textarea:focus { 
+    outline: none; 
+    border-color: #2563eb; 
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); 
+    transform: scale(1.01);
+}
+
+.file-upload-box { 
+    background: #f8fafc; 
+    padding: 30px; 
+    border: 2px dashed #94a3b8; 
+    border-radius: 12px; 
+    text-align: center; 
+    transition: all 0.3s ease; 
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+.file-upload-box:hover { 
+    border-color: #2563eb; 
+    background: #eff6ff; 
+    transform: scale(1.02);
+}
+
+/* --- BUTTONS --- */
+button {
+    border: none; padding: 12px 24px;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Transisi Tombol Sangat Halus */
+    position: relative;
+    overflow: hidden;
+}
+
+button:hover { 
+    transform: translateY(-3px); 
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1); 
+}
+button:active { transform: translateY(0); }
+
+/* WARNA TOMBOL */
+
+/* 1. Login & Verifikasi (BIRU) */
+.btn-primary, button[onclick^="login"], button[onclick^="verifikasi"], button[onclick^="bukaModalVerif"] { 
+    background: #2563eb; 
+    color: white; 
+} 
+.btn-primary:hover, button[onclick^="login"]:hover, button[onclick^="verifikasi"]:hover, button[onclick^="bukaModalVerif"]:hover { 
+    background: #1d4ed8; 
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); 
+}
+
+/* 2. Sukses (Tugaskan/Selesai - HIJAU) */
+.btn-success { background: #10b981; color: white; } 
+.btn-success:hover { background: #059669; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35); }
+
+/* 3. Peringatan/Simpan Data (ORANYE) */
+.btn-warning { background: #f59e0b; color: white; } 
+.btn-warning:hover { background: #d97706; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); }
+
+/* 4. Sekunder/Batal (PUTIH) */
+.btn-secondary { background: #fff; color: #475569; border: 1px solid #cbd5e1; } 
+.btn-secondary:hover { background: #f8fafc; color: #1e293b; border-color: #94a3b8; }
+
+.badge { 
+    padding: 6px 12px; 
+    border-radius: 50px; 
+    font-size: 0.75rem; 
+    font-weight: 800; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+}
+
+/* =========================================
+   4. TOAST NOTIFICATION (PESAN MENGAMBANG)
+   ========================================= */
+#toast-container { position: fixed; top: 30px; right: 30px; z-index: 9999; }
+
+.toast { 
+    background: white; 
+    border-left: 5px solid #2563eb; 
+    padding: 16px 20px; 
+    border-radius: 8px; 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15); 
+    margin-bottom: 15px; 
+    display: flex; align-items: center; 
+    min-width: 320px;
+    animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards, fadeOut 0.5s 3s ease forwards;
+}
+.toast.success { border-color: #10b981; } 
+.toast.error { border-color: #ef4444; }
+
+@keyframes slideIn { from { transform: translateX(120%) scale(0.8); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.9); } }
+
+/* =========================================
+   5. MODALS (GAMBAR & AKSI)
+   ========================================= */
+.modal, .custom-modal { 
+    display: none; position: fixed; z-index: 2000; left: 0; top: 0; 
+    width: 100%; height: 100%; overflow: hidden; 
+    background-color: rgba(0,0,0,0.75); 
+    justify-content: center; align-items: center; 
+    backdrop-filter: blur(8px); /* Efek Blur di Belakang Modal */
+    animation: fadeIn 0.3s ease-out; 
+}
+
+.modal-content { 
+    max-width: 85%; max-height: 85%; 
+    border-radius: 12px; box-shadow: 0 30px 60px rgba(0,0,0,0.6); 
+    object-fit: contain;
+    animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.close-modal { 
+    position: absolute; top: 25px; right: 40px; 
+    color: #fff; font-size: 45px; cursor: pointer; transition: 0.3s;
+}
+.close-modal:hover { color: #f59e0b; transform: scale(1.2) rotate(90deg); }
+
+/* Custom Modal Content */
+.custom-modal-content {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-modal h3 { margin-top: 0; font-size: 1.5rem; color: #1e293b; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.custom-modal label { display: block; text-align: left; margin-bottom: 8px; font-weight: 600; color: #475569; }
+.modal-actions { display: flex; gap: 12px; margin-top: 30px; justify-content: flex-end; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zoomIn { from { transform: scale(0.8) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+/* =========================================
+   6. LOGIN PAGE SPECIFIC
+   ========================================= */
+.login-box { 
+    width: 100%; max-width: 420px; 
+    margin: 80px auto; 
+    background: white; 
+    padding: 45px; 
+    border-radius: 20px; 
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 10px 15px -5px rgba(0, 0, 0, 0.05); 
+    text-align: center; 
+    border: 1px solid #f1f5f9;
+    animation: zoomIn 0.5s ease-out;
+}
+
+/* --- TAMBAHAN STYLE STATISTIK --- */
+.card-stat {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    flex: 1; /* Agar lebar otomatis menyesuaikan */
+    min-width: 200px;
+    max-width: 250px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+}
+
+.card-stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.card-stat h3 {
+    margin: 0;
+    color: #64748b; /* Warna abu-abu elegan */
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.card-stat p {
+    margin: 8px 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.card-stat h1 {
+    margin: 5px 0 10px 0;
+    color: #3b82f6; /* Warna biru utama */
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.card-stat small {
+    display: block;
+    color: #64748b;
+    font-size: 0.75rem;
+    background: #f1f5f9;
+    padding: 4px 8px;
+    border-radius: 20px;
+    width: fit-content;
+    margin: 0 auto;
+}

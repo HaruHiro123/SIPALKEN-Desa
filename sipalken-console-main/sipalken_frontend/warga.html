@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Warga - SIPALKEN DESA</title>
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+      /* Tambahan CSS Mobile Toggle agar konsisten dengan halaman lain */
+      .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #333; }
+      @media (max-width: 768px) {
+        .menu-toggle { display: block; margin-bottom: 20px; }
+        .container { flex-direction: column; }
+        .sidebar { display: none; width: 100%; }
+        .sidebar.active { display: block; }
+      }
+  </style>
+</head>
+<body onload="cekProfilWarga()">
+
+<div id="toast-container"></div>
+
+<div id="modalEdit" class="custom-modal">
+    <div class="custom-modal-content">
+        <h3><i class="fa-solid fa-pen-to-square" style="color:#3b82f6"></i> Edit Laporan Saya</h3>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">
+            Perbaiki data laporan yang salah.
+        </p>
+        
+        <input type="hidden" id="editIdLaporan">
+        
+        <label style="text-align:left; display:block; font-weight:600; margin-bottom:5px;">Kategori Kerusakan:</label>
+        <select id="editKategori" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
+            <option value="1">Jalan Rusak</option>
+            <option value="2">Saluran Air / Drainase</option>
+            <option value="3">Sampah Liar</option>
+        </select>
+
+        <label style="text-align:left; display:block; font-weight:600; margin-bottom:5px;">Lokasi:</label>
+        <select id="editLokasi" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
+            <option value="1">Area Subak (Pertanian)</option>
+            <option value="2">Area Non-Subak (Pemukiman)</option>
+        </select>
+
+        <label style="text-align:left; display:block; font-weight:600; margin-bottom:5px;">Deskripsi:</label>
+        <textarea id="editDeskripsi" rows="3" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1;"></textarea>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="tutupModal('modalEdit')">Batal</button>
+            <button class="btn-primary" onclick="submitEditLaporan()">Simpan Perubahan</button>
+        </div>
+    </div>
+</div>
+<div class="container">
+
+  <div class="sidebar" id="sidebarMenu">
+    <h2 id="namaWarga">WARGA</h2>
+    
+    <a href="warga.html" class="active">
+      <i class="fa-solid fa-house"></i> Dashboard
+    </a>
+    
+    <a href="#" onclick="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+  </div>
+
+  <div class="main">
+    <button class="menu-toggle" onclick="document.getElementById('sidebarMenu').classList.toggle('active')">
+        <i class="fa-solid fa-bars"></i> Menu
+    </button>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2><i class="fa-solid fa-leaf" style="color: #10b981;"></i> SIPALKEN DESA</h2>
+    
+    <button onclick="bukaEditProfilWarga()" class="btn-secondary" style="font-size:0.85rem;">
+        <i class="fa-solid fa-user-pen"></i> Edit Profil Saya
+    </button>
+  </div>
+
+    <div id="formProfil" class="card" style="display:none; border-left: 5px solid #f59e0b;">
+      <h3 style="color: #d97706; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-triangle-exclamation"></i> Lengkapi Data Diri
+      </h3>
+      <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">
+        Demi keamanan dan kemudahan koordinasi perbaikan, mohon lengkapi identitas Anda.
+      </p>
+      
+      <label>Nomor Induk Kependudukan (NIK):</label>
+      <input id="nikLengkap" type="text" placeholder="Masukkan 16 Digit NIK">
+      
+      <label>Nomor Telepon / WhatsApp:</label>
+      <input id="telpLengkap" type="text" placeholder="Contoh: 08123456789">
+      
+      <label>Alamat Lengkap:</label>
+      <textarea id="alamatLengkap" placeholder="Nama Jalan, Banjar, Nomor Rumah..."></textarea>
+      
+      <button onclick="simpanProfil()" class="btn-warning">
+        <i class="fa-solid fa-floppy-disk"></i> Simpan Data Profil
+      </button>
+    </div>
+
+    <div id="formLapor" class="card">
+      <h3><i class="fa-solid fa-bullhorn"></i> Kirim Laporan Kerusakan</h3>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div>
+              <label>Kategori Kerusakan:</label>
+              <select id="kategori">
+                <option value="1">Jalan Rusak</option>
+                <option value="2">Saluran Air / Drainase</option>
+                <option value="3">Sampah Liar</option>
+              </select>
+          </div>
+          <div>
+              <label>Lokasi Kejadian:</label>
+              <select id="id_lokasi">
+                <option value="1">Area Subak (Lahan Pertanian)</option>
+                <option value="2">Area Non-Subak (Pemukiman/Jalan)</option>
+              </select>
+          </div>
+      </div>
+
+      <label>Deskripsi Detail:</label>
+      <textarea id="deskripsi" placeholder="Jelaskan detail kerusakan, patokan lokasi, dan dampaknya..."></textarea>
+      
+      <label style="font-weight: bold; margin-bottom: 10px; display: block;">Upload Foto Bukti:</label>
+      
+      <div class="file-upload-box" onclick="document.getElementById('fileFoto').click()">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.5rem; color: #cbd5e1; margin-bottom: 10px;"></i>
+          <p style="margin: 0; font-size: 0.9rem; color: #64748b;">Klik di sini untuk memilih foto dari perangkat Anda</p>
+          <input type="file" id="fileFoto" accept="image/*" style="display: none;"> 
+          <p id="fileName" style="font-size: 0.8rem; color: #2563eb; margin-top: 5px;"></p>
+      </div>
+      
+      <button onclick="handleKirimLaporan()" class="btn-primary" style="margin-top: 10px;">
+        <i class="fa-solid fa-paper-plane"></i> Kirim Laporan
+      </button>
+    </div>
+
+    <div class="card">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Laporan Saya</h3>
+        <div id="riwayatLaporan">
+            <p style="text-align: center; color: #9ca3af; padding: 20px;">
+                <i class="fa-solid fa-spinner fa-spin"></i> Memuat data...
+            </p>
+        </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+    // Fitur kecil: Menampilkan nama file setelah dipilih
+    document.getElementById('fileFoto').addEventListener('change', function(){
+        const fileName = this.files[0] ? this.files[0].name : "Belum ada file dipilih";
+        document.getElementById('fileName').innerText = "File terpilih: " + fileName;
+    });
+</script>
+
+<script src="js/app.js"></script>
+
+<script>
+// UPDATE FUNGSI loadRiwayatWarga AGAR ADA TOMBOL EDIT & HAPUS
+// Paste kode ini di dalam <script> atau update di js/app.js Anda
+function loadRiwayatWarga() {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const area = document.getElementById("riwayatLaporan");
+    if (!area) return;
+
+    fetch(API + "/laporan").then(r => r.json()).then(data => {
+        const myData = data.filter(l => l.warga === user.nama);
+        if (myData.length === 0) { 
+            area.innerHTML = "<p style='text-align:center; color:#888;'>Belum ada laporan yang Anda kirim.</p>"; 
+            return; 
+        }
+        
+        area.innerHTML = myData.map(l => `
+            <div style="border-bottom:1px solid #eee; padding:15px 0; display:flex; justify-content:space-between; align-items:start;">
+                <div style="flex:1;">
+                    <div style="display:flex; gap:10px; margin-bottom:5px; align-items:center;">
+                        <b style="color:#374151"><i class="fa-solid fa-hashtag"></i> ${l.id_laporan}</b> 
+                        <span class="badge" style="background:#f3f4f6; color:#4b5563; font-size:0.75rem;">${l.status}</span>
+                    </div>
+                    <p style="color:#6b7280; margin:0; font-size:0.95rem;">${l.deskripsi}</p>
+                    <small style="color:#94a3b8; display:block; margin-top:4px;">
+                        <i class="fa-solid fa-map-pin"></i> ${l.id_lokasi == 1 ? 'Subak' : 'Non-Subak'}
+                    </small>
+                </div>
+                
+                ${l.status === 'Menunggu Verifikasi' ? `
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="bukaModalEdit('${l.id_laporan}', '${l.id_kategori}', '${l.id_lokasi}', '${l.deskripsi.replace(/'/g, "\\'")}')" 
+                                style="background:#eff6ff; color:#3b82f6; border:none; padding:8px; border-radius:6px;" title="Edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="hapusLaporan(${l.id_laporan})" 
+                                style="background:#fef2f2; color:#ef4444; border:none; padding:8px; border-radius:6px;" title="Hapus">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                ` : ''}
+            </div>`).join("");
+    });
+}
+</script>
+
+</body>
+</html>
